@@ -9,7 +9,7 @@ npm run build    # production build, hides those markers
 npm start
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to your domain before the production build. Canonical URLs, the sitemap and social cards use it.
+Canonical URLs, the sitemap and share images need your public address. On Vercel the production domain is used automatically. Set `NEXT_PUBLIC_SITE_URL` when you host elsewhere or want a different domain, then rebuild.
 
 ## Where things live
 
@@ -27,6 +27,7 @@ Set `NEXT_PUBLIC_SITE_URL` to your domain before the production build. Canonical
 | Resume PDF | `public/resume/` |
 | Project screenshots | `public/projects/` |
 | Project cover artwork, drawn in code | `src/components/covers/` |
+| Share images for LinkedIn, WhatsApp and others | `src/lib/share-image.tsx`, `opengraph-image.tsx` files |
 | Profile photo | `public/profile/` |
 | Every colour, for both themes | `src/styles/tokens.css` |
 | Hero pipeline | `src/components/hero/pipeline.tsx` |

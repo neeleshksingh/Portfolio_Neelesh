@@ -8,6 +8,7 @@ import { ProjectVisual } from "@/components/projects/project-visual";
 import { GitHubIcon } from "@/components/ui/primitives";
 import { TechLogo } from "@/components/ui/tech-logo";
 import { getProject, projects } from "@/data/projects";
+import { site } from "@/data/site";
 import { logoFor } from "@/data/tech";
 
 /** Every page is known at build time, so anything else is a true 404. */
@@ -17,7 +18,13 @@ export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const p = getProject((await params).slug);
   if (!p) return {};
-  return { title: p.title, description: p.description, openGraph: { title: p.title, description: p.description } };
+  const title = `${p.title} | ${site.name}`;
+  return {
+    title: p.title,
+    description: p.description,
+    openGraph: { type: "article", title, description: p.description, siteName: site.name, url: `/projects/${p.slug}` },
+    twitter: { card: "summary_large_image", title, description: p.description },
+  };
 }
 
 export default async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {

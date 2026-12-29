@@ -18,8 +18,11 @@ export const site = {
   },
   /** Path inside /public. Download buttons appear once the file exists. */
   resumePath: "/resume/Neelesh_Kumar_Singh_Data_Engineer.pdf",
-  /** Used for canonical URLs, the sitemap and social cards. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /**
+   * Used for canonical URLs, the sitemap and social cards. Read it on the server only.
+   * Vercel supplies its own production domain when NEXT_PUBLIC_SITE_URL is not set.
+   */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, ""),
 };
 
 export const navigation = [
