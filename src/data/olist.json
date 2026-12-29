@@ -1,0 +1,149 @@
+{
+ "delivery": {
+  "sql": "select\n  case\n    when days <= 5  then '0-5'\n    when days <= 10 then '6-10'\n    when days <= 15 then '11-15'\n    when days <= 20 then '16-20'\n    when days <= 30 then '21-30'\n    else '31+'\n  end as days_to_deliver,\n  round(avg(review_score), 2) as avg_review\nfrom (\n  select order_id,\n         order_delivered_customer_date::date\n           - order_purchase_timestamp::date as days\n  from orders\n  where order_status = 'delivered'\n    and order_delivered_customer_date is not null\n) d\njoin order_reviews using (order_id)\ngroup by 1\norder by min(days)",
+  "rows": [
+   {
+    "label": "0–5",
+    "value": 4.44
+   },
+   {
+    "label": "6–10",
+    "value": 4.35
+   },
+   {
+    "label": "11–15",
+    "value": 4.26
+   },
+   {
+    "label": "16–20",
+    "value": 4.11
+   },
+   {
+    "label": "21–30",
+    "value": 3.62
+   },
+   {
+    "label": "31+",
+    "value": 2.2
+   }
+  ]
+ },
+ "revenue": {
+  "sql": "select\n  date_trunc('month', order_purchase_timestamp) as month,\n  round(sum(price) / 1000) as revenue_k\nfrom orders\njoin order_items using (order_id)\nwhere order_status = 'delivered'\n  and order_purchase_timestamp >= '2017-01-01'\ngroup by 1\norder by 1",
+  "rows": [
+   {
+    "label": "Jan 17",
+    "value": 112.0
+   },
+   {
+    "label": "Feb 17",
+    "value": 234.0
+   },
+   {
+    "label": "Mar 17",
+    "value": 359.0
+   },
+   {
+    "label": "Apr 17",
+    "value": 341.0
+   },
+   {
+    "label": "May 17",
+    "value": 489.0
+   },
+   {
+    "label": "Jun 17",
+    "value": 422.0
+   },
+   {
+    "label": "Jul 17",
+    "value": 482.0
+   },
+   {
+    "label": "Aug 17",
+    "value": 555.0
+   },
+   {
+    "label": "Sep 17",
+    "value": 607.0
+   },
+   {
+    "label": "Oct 17",
+    "value": 648.0
+   },
+   {
+    "label": "Nov 17",
+    "value": 988.0
+   },
+   {
+    "label": "Dec 17",
+    "value": 726.0
+   },
+   {
+    "label": "Jan 18",
+    "value": 925.0
+   },
+   {
+    "label": "Feb 18",
+    "value": 826.0
+   },
+   {
+    "label": "Mar 18",
+    "value": 953.0
+   },
+   {
+    "label": "Apr 18",
+    "value": 974.0
+   },
+   {
+    "label": "May 18",
+    "value": 978.0
+   },
+   {
+    "label": "Jun 18",
+    "value": 856.0
+   },
+   {
+    "label": "Jul 18",
+    "value": 868.0
+   },
+   {
+    "label": "Aug 18",
+    "value": 839.0
+   }
+  ]
+ },
+ "category": {
+  "sql": "select\n  t.product_category_name_english as category,\n  round(sum(i.price) / 1000) as revenue_k,\n  rank() over (order by sum(i.price) desc) as position\nfrom order_items i\njoin orders o using (order_id)\njoin products p using (product_id)\njoin product_category_translation t\n  using (product_category_name)\nwhere o.order_status = 'delivered'\ngroup by 1\norder by revenue_k desc\nlimit 7",
+  "rows": [
+   {
+    "label": "Health beauty",
+    "value": 1233.0
+   },
+   {
+    "label": "Watches gifts",
+    "value": 1166.0
+   },
+   {
+    "label": "Bed bath table",
+    "value": 1023.0
+   },
+   {
+    "label": "Sports leisure",
+    "value": 955.0
+   },
+   {
+    "label": "Computers accessories",
+    "value": 889.0
+   },
+   {
+    "label": "Furniture decor",
+    "value": 712.0
+   },
+   {
+    "label": "Housewares",
+    "value": 616.0
+   }
+  ]
+ }
+}
