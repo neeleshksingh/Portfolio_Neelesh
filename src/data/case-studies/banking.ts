@@ -2,6 +2,10 @@ import type { Section, Shot } from "./types";
 
 const shot = (file: string, alt: string, caption: string, width = 2434, height = 1367): Shot => ({ src: `/projects/banking/${file}.png`, width, height, alt, caption });
 
+const repo = "https://github.com/neeleshksingh/Banking-CDC-Pipeline/blob/main";
+const consumerTests = `${repo}/tests/test_consumer.py`;
+const loadTests = `${repo}/tests/test_minio_to_snowflake_dag.py`;
+
 export const banking: Section[] = [
   {
     id: "overview", title: "Overview",
@@ -68,13 +72,20 @@ export const banking: Section[] = [
     ],
   },
   {
-    id: "reliability", title: "Reliability and failure handling", intro: "I tested recovery by causing the failures.",
+    id: "reliability", title: "Failure and recovery tests", wide: true, intro: "What I made fail, what unit tests cover, and what is not proven yet.",
     blocks: [
-      { kind: "points", items: [
-        { title: "Storage stopped mid-stream", body: "MinIO was shut down while events were flowing. After it came back, source and warehouse counts matched." },
-        { title: "Every file loaded again", body: "With the watermark deleted, all 280 files were offered to Snowflake a second time. Every one was skipped, with no duplicates." },
-        { title: "Failed loads don't move forward", body: "COPY results are checked file by file. The task fails before the watermark moves, so the next run tries again." },
-        { title: "Late files still get picked up", body: "Each run looks back ten minutes past the watermark and ignores the files it has already loaded." },
+      { kind: "checks", items: [
+        { failure: "Storage stops while events are flowing", handling: "The consumer does not commit. It rewinds and tries again. Source and warehouse counts matched after recovery.", status: "live", href: `${repo}/docs/RUNBOOK.md#failure-test-nothing-is-lost-when-minio-is-down` },
+        { failure: "Files already loaded are offered again", handling: "With the watermark deleted, all 280 files were offered a second time. Snowflake skipped every one.", status: "live", href: `${repo}/docs/RUNBOOK.md#idempotency-test-re-loading-does-not-duplicate` },
+        { failure: "An upload to storage fails", handling: "Kafka offsets stay uncommitted and the same events are read again.", status: "unit", href: consumerTests },
+        { failure: "An event has no row in it", handling: "Nothing is written, and the offset still moves on, so the consumer does not get stuck.", status: "unit", href: consumerTests },
+        { failure: "A file fails to stage or load", handling: "The task fails and names the file. The watermark does not move, so Airflow can retry.", status: "unit", href: loadTests },
+        { failure: "Airflow retries after the load had worked", handling: "Snowflake reports nothing new to load. The run passes and the watermark moves.", status: "unit", href: loadTests },
+        { failure: "A file finishes uploading late", handling: "Each run looks back ten minutes past the watermark and picks it up.", status: "unit", href: loadTests },
+        { failure: "The consumer crashes after the upload, before the commit", handling: "The batch would be read and stored again, and staging keeps one version of each row.", status: "designed" },
+        { failure: "An older event arrives after a newer one", handling: "Staging picks the latest version by PostgreSQL log position, not by arrival time.", status: "designed" },
+        { failure: "Kafka reassigns partitions between consumers", handling: "The project runs a single consumer and has no code for this case.", status: "gap" },
+        { failure: "A source table changes its columns", handling: "There is no schema registry or automatic check.", status: "gap" },
       ] },
       { kind: "fixes", items: [
         { symptom: "Amounts arrived as text like “AK3n”", cause: "Debezium encodes decimals as base64 bytes by default.", fix: "Set decimal handling to string and cast once, in staging." },
@@ -93,6 +104,15 @@ export const banking: Section[] = [
       ] },
       { kind: "text", body: ["PostgreSQL constraints reject bad rows at the source, and dbt tests check keys, relationships and accepted values in the warehouse. GitHub Actions runs linting, unit tests and a dbt parse on every push, without needing any credentials."] },
     ],
+  },
+  {
+    id: "monitoring", title: "Monitoring",
+    blocks: [{ kind: "points", items: [
+      { title: "Freshness and latency", body: "A monitoring table holds event counts, the newest event times and the load latency for each source table." },
+      { title: "Late data", body: "dbt warns when a source is more than 30 minutes old, and marks it as an error after 24 hours. The build still runs." },
+      { title: "Visible in the report", body: "The Pipeline Health page in Power BI shows freshness, latency and quality checks." },
+      { title: "No alerts yet", body: "Airflow retries a failed load once, after a minute. After that, someone has to look. Nothing sends a message." },
+    ] }],
   },
   {
     id: "performance", title: "Performance", intro: "The 56 seconds runs from the PostgreSQL commit to the row landing in Snowflake RAW. It is not the time to a refreshed dashboard.",

@@ -11,6 +11,8 @@ import { getProject, projects } from "@/data/projects";
 import { site } from "@/data/site";
 import { logoFor } from "@/data/tech";
 
+const questions = [["problem", "The problem"], ["built", "What I built"], ["result", "Result"], ["measured", "How it was measured"]] as const;
+
 /** Every page is known at build time, so anything else is a true 404. */
 export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
@@ -52,6 +54,10 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
             <p className="mt-6 flex items-center gap-5"><span className="shrink-0 font-display text-4xl font-semibold tracking-tight text-gold md:text-5xl">{project.metric.value}</span><span className="max-w-[32ch] leading-snug text-muted">{project.metric.label}</span></p>
           </div>
         </div>
+        <h2 className="mt-14 text-2xl font-semibold">At a glance</h2>
+        <dl className="mt-5 grid gap-x-8 border-y border-line sm:grid-cols-2 lg:grid-cols-4">
+          {questions.map(([key, label], i) => <div key={key} className={`py-5 max-sm:not-first:border-t border-line ${i > 1 ? "sm:max-lg:border-t" : ""}`}><dt className="font-semibold">{label}</dt><dd className="mt-1.5 text-pretty text-muted">{project.glance[key]}</dd></div>)}
+        </dl>
       </header>
 
       <SectionNav items={project.sections.map(({ id, title }) => ({ id, title }))} />

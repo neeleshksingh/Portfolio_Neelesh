@@ -26,7 +26,7 @@ export const groups: { id: Group; label: string; note: string }[] = [
 export const evidenceLabels: Record<Evidence, string> = {
   work: "Professional work",
   project: "Independent projects",
-  learning: "Learning now",
+  learning: "Currently learning",
 };
 
 const work: Evidence[] = ["work"], project: Evidence[] = ["project"], both: Evidence[] = ["work", "project"], learning: Evidence[] = ["learning"];

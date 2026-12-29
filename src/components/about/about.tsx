@@ -37,7 +37,7 @@ export function About() {
       <div className="mt-16 grid gap-x-16 gap-y-14 lg:grid-cols-[1.15fr_1fr]">
         <div data-reveal>
           <h3 className="border-t-2 border-[var(--mark-silver)] pt-5 text-2xl font-semibold">Professional experience</h3>
-          <p className="mt-1 text-muted">Paid work, separate from my own projects.</p>
+          <p className="mt-1 text-muted">Software engineering and data reporting. This is paid work, separate from my own projects.</p>
           {experience.map((r) => (
             <article key={r.title} className="mt-8">
               <h4 className="text-xl font-semibold">{r.title}</h4>

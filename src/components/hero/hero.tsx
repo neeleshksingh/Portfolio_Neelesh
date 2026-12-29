@@ -1,12 +1,12 @@
-import { ArrowRight } from "lucide-react";
-import { GitHubIcon, LinkedInIcon, Placeholder, ResumeButton } from "@/components/ui/primitives";
+import { ArrowRight, FileText, Mail } from "lucide-react";
+import { GitHubIcon, LinkedInIcon, Placeholder } from "@/components/ui/primitives";
 import { site } from "@/data/site";
 import { hasResume } from "@/lib/assets";
 import { Pipeline } from "./pipeline";
 import { Portrait } from "./portrait";
 
 export function Hero() {
-  const { github, linkedin } = site.links;
+  const { github, linkedin, email } = site.links;
   const [first, ...rest] = site.name.toUpperCase().split(" ");
   return (
     // From tablets up, the text, photo, pipeline and captions share one screen.
@@ -22,9 +22,10 @@ export function Hero() {
             {site.availability && <p className="mt-3 font-medium md:mt-[clamp(0.3rem,1.2svh,0.75rem)]">{site.availability}</p>}
             <div className="mt-7 flex flex-wrap md:max-lg:!gap-2 md:mt-[clamp(0.7rem,2.2svh,1.75rem)] items-center gap-3">
               <a href="#projects" className="btn">View projects <ArrowRight size={17} aria-hidden /></a>
-              <ResumeButton available={hasResume()} />
+              {hasResume() ? <a href={site.resumePath} target="_blank" rel="noopener" className="btn-line"><FileText size={17} aria-hidden /> View resume <span className="sr-only">(PDF, opens in a new tab)</span></a> : <Placeholder>Resume PDF</Placeholder>}
               {github ? <a href={github} aria-label="GitHub profile" className="btn-line w-[2.875rem] !px-0"><GitHubIcon /></a> : <Placeholder>GitHub URL</Placeholder>}
               {linkedin ? <a href={linkedin} aria-label="LinkedIn profile" className="btn-line w-[2.875rem] !px-0"><LinkedInIcon /></a> : <Placeholder>LinkedIn URL</Placeholder>}
+              {email && <a href={`mailto:${email}`} aria-label="Email" className="btn-line w-[2.875rem] !px-0"><Mail size={19} aria-hidden /></a>}
             </div>
           </div>
         </div>

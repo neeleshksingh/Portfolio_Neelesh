@@ -14,23 +14,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section id="journey" className="section">
-        <div className="shell">
-          <SectionHeading title="My career, drawn as a pipeline">
-            Every stage feeds the next. Select a step to see what went into it and what came out.
-          </SectionHeading>
-          <Journey resume={hasResume()} />
-        </div>
-      </section>
-      <section id="skills" className="section border-t border-line">
-        <div className="shell">
-          <SectionHeading title="The tools, and where I used them">
-            Choose a technology to see what I did with it. The dots show whether that was at work, in my own projects, or still being learned.
-          </SectionHeading>
-          <Skills />
-        </div>
-      </section>
-      <Snapshot />
       <section id="projects" className="section">
         <div className="shell">
           <SectionHeading title="Projects with the evidence attached">
@@ -54,6 +37,23 @@ export default function Home() {
             <p className="mt-2 text-muted">An account balance changes in PostgreSQL. Follow it to the report.</p>
           </div>
           <Explorer architecture={bankingArchitecture} />
+        </div>
+      </section>
+      <Snapshot />
+      <section id="journey" className="section">
+        <div className="shell">
+          <SectionHeading title="My career, drawn as a pipeline">
+            Every stage feeds the next. Select a step to see what went into it and what came out.
+          </SectionHeading>
+          <Journey resume={hasResume()} />
+        </div>
+      </section>
+      <section id="skills" className="section border-t border-line">
+        <div className="shell">
+          <SectionHeading title="The tools, and where I used them">
+            Choose a technology to see what I did with it. Each one says whether that was at work, in my own projects, or still being learned.
+          </SectionHeading>
+          <Skills />
         </div>
       </section>
       <section id="analytics" className="section border-t border-line">

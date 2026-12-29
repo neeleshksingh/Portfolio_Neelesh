@@ -65,7 +65,6 @@ export const university: Section[] = [
         ["Dimensions", "Student, program, course, faculty, term, fee component, date"], ["Facts", "Attendance, exam result, payment, fee invoice"], ["Marts", "Attendance eligibility, fee aging, course results"],
       ] },
       { kind: "text", body: ["The student dimension keeps history with SCD Type 2. When a student changes program, status, city or state, a new version starts and the old one ends. Every fact joins to the version that was valid on the day of the event."] },
-      { kind: "shots", items: [shot("catalog-gold", 622, 1122, "Unity Catalog listing the 14 tables in the Gold schema", "The Gold schema in Unity Catalog")] },
     ],
   },
   {
@@ -124,6 +123,20 @@ export const university: Section[] = [
         ["dim_student (current)", "5,717", "5,717"], ["mart_attendance_eligibility", "121,275", "121,275"], ["mart_fee_aging", "9,891", "9,891"], ["mart_course_results", "1,915", "1,915"],
       ] },
       { kind: "stats", items: [{ value: "~9 min", label: "for a full run", note: "Bronze, Silver and Gold on serverless compute" }, { value: "18", label: "Azure resources in Terraform" }] },
+    ],
+  },
+  {
+    id: "performance", title: "Performance so far", intro: "What I recorded, and what I have not measured yet.",
+    blocks: [
+      { kind: "table", caption: "How the pipeline runs today", head: ["What", "Value"], rows: [
+        ["Full run on Azure", "About 9 minutes for Bronze, Silver and Gold, on serverless compute"],
+        ["Largest table", "3,981,184 attendance rows"],
+        ["Storage", "Parquet extracts, then Delta tables"],
+        ["Join to student history", "Broadcast join: the small student table is sent to every worker"],
+        ["Shuffle partitions", "8 in local runs, instead of Spark's default of 200"],
+        ["Caching", "Changed rows are cached in Silver, in local runs only"],
+      ] },
+      { kind: "text", body: ["I have not measured the dataset in GB, the local run time, file sizes or data skew, and I have not run a before-and-after tuning test. These figures show that the pipeline is correct, not that Spark is tuned."] },
     ],
   },
   {

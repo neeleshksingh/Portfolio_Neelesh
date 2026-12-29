@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CircleDashed, Play, X } from "lucide-react";
 import { Explorer } from "@/components/architecture/explorer";
 import { Analytics } from "@/components/analytics/analytics";
 import { bankingArchitecture, universityArchitecture } from "@/data/architecture";
@@ -6,6 +6,13 @@ import type { Block } from "@/data/case-studies/types";
 import { RecordLab } from "./record-lab";
 import { SchemaMap } from "./schema-map";
 import { Shots } from "./shots";
+
+const statuses = {
+  live: { label: "Run live", Icon: Play },
+  unit: { label: "Unit tested", Icon: Check },
+  designed: { label: "Designed, not tested", Icon: CircleDashed },
+  gap: { label: "Not handled", Icon: X },
+};
 
 function Visual({ id }: { id: Extract<Block, { kind: "visual" }>["id"] }) {
   switch (id) {
@@ -105,6 +112,24 @@ export function BlockView({ block }: { block: Block }) {
             ))}
           </ul>
         </div>
+      );
+    case "checks":
+      return (
+        <ul className="border-b border-line">
+          {block.items.map((c) => {
+            const { label, Icon } = statuses[c.status];
+            return (
+              <li key={c.failure} className="grid gap-x-8 gap-y-1.5 border-t border-line py-5 md:grid-cols-[1fr_1.35fr_11rem]">
+                <h3 className="font-sans text-base leading-normal font-semibold tracking-normal">{c.failure}</h3>
+                <p className="text-muted">{c.handling}</p>
+                <p>
+                  <span className={`flex items-center gap-2 font-medium ${c.status === "designed" || c.status === "gap" ? "text-muted" : ""}`}><Icon size={16} aria-hidden className="shrink-0" /> {label}</span>
+                  {c.href && <a href={c.href} className="text-link mt-1">{c.status === "live" ? "See the steps" : "See the test"} <ArrowUpRight size={15} aria-hidden /><span className="sr-only">for: {c.failure}</span></a>}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
       );
     case "code":
       return <figure><figcaption className="mb-2 text-muted">{block.caption}</figcaption><pre tabIndex={0} aria-label={block.caption} className="rounded-xl border border-line bg-sunken p-5">{block.code}</pre></figure>;

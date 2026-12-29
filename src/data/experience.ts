@@ -12,16 +12,16 @@ export const experience: Role[] = [
   {
     title: "Frontend Developer",
     company: "Pyxis Blu Infotech",
-    note: "Formerly Pyxis Blu Solutions Pvt. Ltd. The title is frontend; the work also covers SQL Server reporting, PySpark and production support.",
+    note: "Formerly Pyxis Blu Solutions Pvt. Ltd., a unit of Nitya Ananta Education Pvt. Ltd. The title is frontend; the work also covers SQL Server reporting, PySpark and production support.",
     period: "May 2023 to present",
     groups: [
       {
         title: "Data and reporting",
         points: [
-          "Write and optimize SQL Server queries and stored procedures for finance and academic reporting over 50,000+ records, feeding the KPI dashboards that finance staff use.",
-          "Extract CRM data from SQL Server into Azure Data Lake Storage Gen2, then clean, de-duplicate, join and aggregate it with PySpark.",
+          "Develop optimized SQL Server queries and stored procedures for finance and academic reporting (ledger summaries, daily fee collections, exam analysis) over 50,000+ records, feeding the finance KPI dashboards used by staff.",
+          "Extract operational CRM data from SQL Server into Azure Data Lake Storage Gen2, and use PySpark for cleansing, de-duplication, multi-table joins and aggregations.",
           "Produce department-wise attendance, exam and fee reports for management from that data.",
-          "Handle production support, fixing data and report issues through planned releases.",
+          "Handle production support for the live CRM, fixing data and report issues through planned releases without downtime.",
         ],
       },
       {

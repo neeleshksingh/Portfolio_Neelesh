@@ -23,26 +23,38 @@ function Detail({ t }: { t: Tech }) {
   );
 }
 
+type Filter = "all" | Exclude<Group, "learning"> | Evidence;
+const matches = (t: Tech, f: Filter) => f === "all" || t.group === f || t.evidence.some((e) => e === f);
+const rows: { label: string; pills: { id: Filter; label: string }[] }[] = [
+  { label: "By area", pills: [{ id: "all", label: "All" }, ...groups.flatMap((g) => (g.id === "learning" ? [] : [{ id: g.id, label: g.label }]))] },
+  { label: "By experience", pills: [{ id: "work", label: "Professional Work" }, { id: "project", label: "Independent Projects" }, { id: "learning", label: "Currently Learning" }] },
+];
+const short: Record<Evidence, string> = { work: "Work", project: "Projects", learning: "Learning" };
+
 export function Skills() {
-  const [filter, setFilter] = useState<Group | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [picked, setPicked] = useState("PySpark");
   const [hovered, setHovered] = useState<string | null>(null);
-  const shown = tech.filter((t) => filter === "all" || t.group === filter);
+  const shown = tech.filter((t) => matches(t, filter));
   const current = tech.find((t) => t.name === (hovered ?? picked)) ?? shown[0];
-  const choose = (g: Group | "all") => {
-    setFilter(g);
+  const choose = (f: Filter) => {
+    setFilter(f);
     setHovered(null);
-    const first = tech.find((t) => g === "all" || t.group === g);
+    const first = tech.find((t) => matches(t, f));
     if (first) setPicked(first.name);
   };
-  const sections = groups.filter((g) => filter === "all" || g.id === filter);
+  const sections = groups.filter((g) => shown.some((t) => t.group === g.id));
   let order = 0;
 
   return (
     <>
-      <div data-reveal role="group" aria-label="Filter technologies" className="mb-8 flex flex-wrap gap-2">
-        <button type="button" aria-pressed={filter === "all"} onClick={() => choose("all")} className="pill">All</button>
-        {groups.map((g) => <button key={g.id} type="button" aria-pressed={filter === g.id} onClick={() => choose(g.id)} className="pill">{g.label}</button>)}
+      <div data-reveal className="mb-9 grid gap-3">
+        {rows.map((r) => (
+          <div key={r.label} role="group" aria-label={`Filter technologies ${r.label.toLowerCase()}`} className="flex flex-wrap items-center gap-2">
+            <span aria-hidden className="w-28 text-[0.9375rem] text-muted max-sm:w-full">{r.label}</span>
+            {r.pills.map((p) => <button key={p.id} type="button" aria-pressed={filter === p.id} onClick={() => choose(p.id)} className="pill">{p.label}</button>)}
+          </div>
+        ))}
       </div>
       <p className="sr-only" role="status">{shown.length} technologies shown</p>
       <div className="grid gap-x-12 lg:grid-cols-[1fr_19rem]">
@@ -63,8 +75,7 @@ export function Skills() {
                         >
                           <span className="transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110"><Mark t={t} size={30} /></span>
                           <span className="text-sm leading-tight font-medium text-balance">{t.name}</span>
-                          <span className="absolute top-2 right-2 flex gap-0.5">{t.evidence.map((e) => <Dot key={e} e={e} />)}</span>
-                          <span className="sr-only">({t.evidence.map((e) => evidenceLabels[e]).join(", ")})</span>
+                          <span className="text-xs leading-none text-muted">{t.evidence.map((e) => short[e]).join(", ")}</span>
                         </button>
                       </li>
                       {on && <li className="enter col-span-full rounded-lg border border-line-strong bg-surface p-5 lg:hidden"><Detail t={t} /></li>}
@@ -81,14 +92,8 @@ export function Skills() {
               <div className="mb-5 grid size-20 place-items-center rounded-2xl border border-line bg-surface shadow-card"><Mark t={current} size={44} /></div>
               <div aria-live="polite"><Detail t={current} /></div>
             </div>
-            <ul className="mt-6 grid gap-1.5 border-t border-line pt-5 text-[0.9375rem] text-muted">
-              {(Object.keys(evidenceLabels) as Evidence[]).map((e) => <li key={e} className="flex items-center gap-2.5"><Dot e={e} />{evidenceLabels[e]}</li>)}
-            </ul>
           </div>
         </aside>
-        <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9375rem] text-muted lg:hidden">
-          {(Object.keys(evidenceLabels) as Evidence[]).map((e) => <li key={e} className="flex items-center gap-2"><Dot e={e} />{evidenceLabels[e]}</li>)}
-        </ul>
       </div>
     </>
   );

@@ -7,7 +7,7 @@ export const site = {
   role: "Data engineering and analytics, built on software engineering",
   headline: "I build data pipelines, and the analytics that depend on them.",
   intro:
-    "Lakehouses, change data capture and tested data models, built end to end in independent projects and backed by about 3.5 years of professional software development.",
+    "SQL Server and PySpark at work. Azure Databricks, Kafka, Airflow, Snowflake and dbt in my own projects. About 3.5 years in software development.",
   /** Shown next to the hero buttons. Set to null to hide it. */
   availability: "Open to data engineering roles, with relocation across India" as string | null,
   location: null as string | null,
@@ -27,9 +27,9 @@ export const site = {
 
 export const navigation = [
   { id: "home", label: "Home" },
+  { id: "projects", label: "Projects" },
   { id: "journey", label: "Journey" },
   { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
   { id: "analytics", label: "Analytics" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },

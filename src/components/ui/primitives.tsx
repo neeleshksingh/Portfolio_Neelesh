@@ -1,6 +1,5 @@
-import { Download, PencilLine } from "lucide-react";
+import { PencilLine } from "lucide-react";
 import type { ReactNode } from "react";
-import { site } from "@/data/site";
 import type { Stage } from "@/data/journey";
 import { showPlaceholders } from "@/lib/dev";
 
@@ -20,15 +19,6 @@ export function Placeholder({ children }: { children: ReactNode }) {
       <PencilLine size={15} aria-hidden className="shrink-0" />
       <span>{children}</span>
     </span>
-  );
-}
-
-export function ResumeButton({ available, className = "btn-line" }: { available: boolean; className?: string }) {
-  if (!available) return <Placeholder>Resume PDF</Placeholder>;
-  return (
-    <a href={site.resumePath} download className={className}>
-      <Download size={17} aria-hidden /> Download resume
-    </a>
   );
 }
 
