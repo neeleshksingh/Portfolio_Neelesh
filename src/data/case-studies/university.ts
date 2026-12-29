@@ -33,14 +33,14 @@ export const university: Section[] = [
       { name: "Look back a day", detail: "Reading starts one day before the last watermark, to catch transactions that committed late.", stage: "source" },
       { name: "Write Parquet", detail: "Rows are streamed in chunks of 200,000, with types taken from the schema and not guessed.", stage: "source" },
       { name: "Move the watermark", detail: "Only after success. A crash means the rows are copied again, and never lost.", stage: "process" },
-      { name: "Append to Bronze", detail: "Each batch is stored as it arrived. Batches already loaded are skipped.", stage: "process" },
+      { name: "Append to Bronze", detail: "Each delivery is stored as it arrived. A batch ID that is already loaded is skipped.", stage: "process" },
     ] }],
   },
   {
     id: "medallion", title: "Bronze, Silver and Gold",
     blocks: [
       { kind: "table", caption: "What each layer promises", head: ["Layer", "What happens", "What you can rely on"], rows: [
-        ["Bronze", "Append raw batches with source file and load time", "Nothing has been changed"],
+        ["Bronze", "Append raw batches with source file and load time", "Every delivery is kept unchanged, so a row can appear more than once"],
         ["Silver", "Latest version per key, trimmed text, consistent casing, quality rules, MERGE", "One trusted row per record"],
         ["Gold", "Dimensions, facts and marts", "Ready for a report"],
       ] },
@@ -94,11 +94,17 @@ export const university: Section[] = [
     ],
   },
   {
-    id: "reliability", title: "Reliability and idempotency", wide: true, intro: "Silver was made to fail on purpose. Gold did not run, so it could not be built from bad data.",
+    id: "reliability", title: "Reliability and safe reruns", wide: true, intro: "Silver was made to fail on purpose. Gold did not run, so it could not be built from bad data.",
     blocks: [
       { kind: "shots", items: [shot("job-run-failure", 1142, 257, "Databricks job run: bronze succeeded, silver failed after two attempts, gold marked upstream failed", "The forced failure: Silver was retried once, then Gold was held back")] },
+      { kind: "table", caption: "What happens when data repeats", head: ["Layer", "The same batch ID again", "The same rows delivered again"], rows: [
+        ["Bronze", "Skipped", "Kept, because it is an append-only history"],
+        ["Silver", "No change", "Merged into one row per record"],
+        ["Gold", "No change", "Built from Silver, so each record counts once"],
+      ] },
+      { kind: "text", body: ["So reruns are idempotent in Silver and Gold. Bronze can hold the same row more than once, and that is intended."] },
       { kind: "points", items: [
-        { title: "The same batch, delivered twice", body: "Bronze kept both copies: 12,884 rows. Silver merged them into 6,438, with no duplicates." },
+        { title: "Tested with a duplicate delivery", body: "I delivered a 6,442-row batch twice. Bronze kept both copies, 12,884 rows. Silver merged them into 6,438, with no duplicates." },
         { title: "Quarantine does not grow on reruns", body: "Bad rows are merged on table, key and rule, so reading them again adds nothing." },
       ] },
     ],
