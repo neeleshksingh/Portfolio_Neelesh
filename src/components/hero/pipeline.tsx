@@ -43,9 +43,9 @@ const STACKS = [2, 3, 4, 4, 6];
 const LOOP = BEAT * STACKS.length;
 
 const wide: Geo = {
-  id: "h", view: [1600, 432], place: "translate(0 212)", r: 40, half: 112, chamber: [540, 880], rotor: 690, rotorR: 66, sieves: [604, 800],
-  batches: 3, tubes: [1172, 1256, 1340, 1424, 1508], tubeW: 46, tubeTop: 186, end: 1572, side: 1, drop: 62, jar: [812, 936], jarR: 32, bend: 34,
-  lane: 23, record: 14, block: [35, 14], scale: 1, raw: 30,
+  id: "h", view: [1600, 254], place: "translate(0 126)", r: 32, half: 72, chamber: [540, 880], rotor: 690, rotorR: 48, sieves: [604, 800],
+  batches: 3, tubes: [1172, 1256, 1340, 1424, 1508], tubeW: 42, tubeTop: 122, end: 1572, side: 1, drop: 32, jar: [812, 936], jarR: 21, bend: 20,
+  lane: 18, record: 12, block: [32, 8], scale: 0.8, raw: 30,
 };
 const tall: Geo = {
   id: "v", view: [390, 850], place: "translate(98 0) rotate(90)", r: 28, half: 78, chamber: [180, 410], rotor: 318, rotorR: 47, sieves: [226, 374],
@@ -253,9 +253,9 @@ function Scene({ g }: { g: Geo }) {
 }
 
 const stages = [
-  { stage: "source", title: "Raw events", body: "Unstructured data entering the system.", at: "left-[43%] top-[3%]" },
-  { stage: "process", title: "Clean, typed and tested", body: "Validated, deduplicated and transformed records.", at: "left-[50%] top-[21%]" },
-  { stage: "insight", title: "Analytics-ready data", body: "Reliable data ready for reporting and decisions.", at: "left-[43%] top-[57%]" },
+  { stage: "source", layer: "Source / Bronze", title: "Raw events", body: "Unstructured data entering the system.", at: "left-[43%] top-[3%]" },
+  { stage: "process", layer: "Process / Silver", title: "Clean, typed and tested", body: "Validated, deduplicated and transformed records.", at: "left-[50%] top-[21%]" },
+  { stage: "insight", layer: "Insight / Gold", title: "Analytics-ready data", body: "Reliable data ready for reporting and decisions.", at: "left-[43%] top-[57%]" },
 ] as const;
 const alt = "A transparent pipeline. Irregular raw fragments enter, a processing chamber sorts them into aligned records and diverts invalid ones to quarantine, and gold blocks rise into a chart.";
 
@@ -282,12 +282,13 @@ export function Pipeline() {
     <figure ref={ref} className="pipeline">
       <div className="relative hidden md:block">
         <svg viewBox={`0 0 ${wide.view.join(" ")}`} role="img" aria-label={alt} className="block w-full"><Scene g={wide} /></svg>
-        <span className="absolute top-[84.5%] left-[59.6%] text-sm text-muted">Quarantine<span className="hidden lg:inline">: invalid records held for review</span></span>
+        <span className="absolute top-[90.5%] left-[59.6%] -translate-y-1/2 text-sm text-muted">Quarantine<span className="hidden lg:inline">: invalid records held for review</span></span>
       </div>
       <figcaption className="hidden border-t border-line md:grid md:grid-cols-[33.75%_32.5%_1fr]">
         {stages.map((s) => (
-          <div key={s.stage} data-stage={s.stage} className="py-5 pr-4 pl-[max(1.25rem,calc((100vw-77.5rem)/2))] not-first:pl-5">
-            <p className="font-display text-xl font-semibold text-[var(--s)]">{s.title}</p>
+          <div key={s.stage} data-stage={s.stage} className="py-3 pr-4 pl-[max(1.25rem,calc((100vw-77.5rem)/2))] not-first:pl-5">
+            <p className="text-sm font-medium text-[var(--s)]">{s.layer}</p>
+            <p className="font-display text-xl font-semibold">{s.title}</p>
             <p className="mt-0.5 text-muted">{s.body}</p>
           </div>
         ))}
@@ -296,7 +297,8 @@ export function Pipeline() {
         <svg viewBox={`0 0 ${tall.view.join(" ")}`} role="img" aria-label={alt} className="block w-full"><Scene g={tall} /></svg>
         {stages.map((s) => (
           <div key={s.stage} data-stage={s.stage} className={`absolute right-4 ${s.at}`}>
-            <p className="font-display text-lg leading-tight font-semibold text-[var(--s)]">{s.title}</p>
+            <p className="text-sm font-medium text-[var(--s)]">{s.layer}</p>
+            <p className="font-display text-lg leading-tight font-semibold">{s.title}</p>
             <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{s.body}</p>
           </div>
         ))}

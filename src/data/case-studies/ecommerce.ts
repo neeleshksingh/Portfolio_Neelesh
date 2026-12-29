@@ -27,7 +27,7 @@ export const ecommerce: Section[] = [
   },
   {
     id: "analysis", title: "SQL analysis", wide: true,
-    intro: "Three of those questions, answered. These queries were run for this portfolio and are not in the repository yet.",
+    intro: "Three questions, answered. These queries were run for this portfolio and are not in the repository yet.",
     blocks: [{ kind: "visual", id: "analysis" }],
   },
   {

@@ -4,11 +4,10 @@
  */
 export const site = {
   name: "Neelesh Kumar Singh",
-  wordmark: "NEELESH",
-  role: "Software engineer moving into data engineering and analytics",
-  headline: "From building applications to engineering data‑driven systems.",
+  role: "Data engineering and analytics, built on software engineering",
+  headline: "I build data pipelines, and the analytics that depend on them.",
   intro:
-    "I'm a software engineer expanding into data engineering and analytics, building scalable data pipelines, reliable transformations, and analytics-ready solutions.",
+    "Lakehouses, change data capture and tested data models, built end to end in independent projects and backed by about 3.5 years of professional software development.",
   /** Shown next to the hero buttons. Set to null to hide it. */
   availability: "Open to data engineering roles, with relocation across India" as string | null,
   location: null as string | null,

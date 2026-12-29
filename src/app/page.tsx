@@ -7,7 +7,7 @@ import { Snapshot } from "@/components/metrics/snapshot";
 import { Projects } from "@/components/projects/projects";
 import { Skills } from "@/components/skills/skills";
 import { SectionHeading } from "@/components/ui/primitives";
-import { architecture } from "@/data/architecture";
+import { bankingArchitecture, universityArchitecture } from "@/data/architecture";
 import { hasResume } from "@/lib/assets";
 
 export default function Home() {
@@ -24,8 +24,8 @@ export default function Home() {
       </section>
       <section id="skills" className="section border-t border-line">
         <div className="shell">
-          <SectionHeading title="What I work with, and where I used it">
-            Marked by evidence: professional work, independent projects, or still learning.
+          <SectionHeading title="The tools, and where I used them">
+            Choose a technology to see what I did with it. The dots show whether that was at work, in my own projects, or still being learned.
           </SectionHeading>
           <Skills />
         </div>
@@ -34,23 +34,32 @@ export default function Home() {
       <section id="projects" className="section">
         <div className="shell">
           <SectionHeading title="Projects with the evidence attached">
-            Four projects, from change data capture to dimensional modeling. Each case study says what was tested, and what was not.
+            A lakehouse, a streaming pipeline, a data quality engine and a retail database. Each case study says what was tested, and what was not.
           </SectionHeading>
           <Projects />
         </div>
       </section>
       <section id="architecture" className="section border-t border-line">
         <div className="shell">
-          <SectionHeading title="Follow one change through the banking pipeline">
-            An account balance changes in PostgreSQL. Step through the eleven components it passes on its way to a report. This explains a finished project and is not a live system.
+          <SectionHeading title="Look inside the two pipelines">
+            Select any component to see what it does, why it was chosen, and what went wrong there.
           </SectionHeading>
-          <Explorer nodes={architecture} label="Banking CDC pipeline architecture" />
+          <div data-reveal className="mb-6 max-w-3xl">
+            <h3 className="text-2xl font-semibold md:text-3xl">University lakehouse: from tables to trusted answers</h3>
+            <p className="mt-2 text-muted">Batch processing on Azure, with Bronze, Silver and Gold layers.</p>
+          </div>
+          <Explorer architecture={universityArchitecture} />
+          <div data-reveal className="mt-20 mb-6 max-w-3xl">
+            <h3 className="text-2xl font-semibold md:text-3xl">Banking CDC: one change, eleven steps</h3>
+            <p className="mt-2 text-muted">An account balance changes in PostgreSQL. Follow it to the report.</p>
+          </div>
+          <Explorer architecture={bankingArchitecture} />
         </div>
       </section>
       <section id="analytics" className="section border-t border-line">
         <div className="shell">
-          <SectionHeading title="Questions first, then SQL">
-            Three questions from my e-commerce project, answered on a real public dataset.
+          <SectionHeading title="Questions first, then insights">
+            Seven questions from three projects. Each has an answer, what it could change, and how it was worked out.
           </SectionHeading>
           <Analytics />
         </div>

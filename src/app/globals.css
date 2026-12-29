@@ -41,6 +41,16 @@
   ::selection { background: var(--gold-soft); color: var(--ink); }
 }
 
+/* Slim scrollbar: a floating thumb, no arrows, no visible track. The bar stays 10px wide so it is easy to grab. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+html::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { min-height: 3rem; border: 3px solid transparent; border-radius: 99px; background: var(--line-strong) content-box; }
+::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted); }
+/* Firefox has no such parts, only a thin preset. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; } }
+
 @utility shell { width: min(100% - 2.5rem, 77.5rem); margin-inline: auto; }
 @utility section { padding-block: clamp(4.5rem, 9vw, 8rem); }
 @utility h-section { font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 600; }
@@ -51,6 +61,13 @@
 [data-stage="source"] { --s: var(--bronze); --s-soft: var(--bronze-soft); --s-mark: var(--mark-bronze); }
 [data-stage="process"] { --s: var(--silver); --s-soft: var(--silver-soft); --s-mark: var(--mark-silver); }
 [data-stage="insight"] { --s: var(--gold); --s-soft: var(--gold-soft); --s-mark: var(--mark-gold); }
+
+/* What a component does in an architecture */
+[data-kind="ingest"] { --k: var(--mark-bronze); }
+[data-kind="store"] { --k: var(--mark-silver); }
+[data-kind="process"] { --k: var(--chart-pos); }
+[data-kind="serve"] { --k: var(--mark-gold); }
+[data-kind="platform"] { --k: var(--line-strong); }
 
 /* Scroll reveal. Only active once JS has marked the document, so content is never lost. */
 .js [data-reveal]:not([data-shown]) { opacity: 0; transform: translateY(18px); }
@@ -66,6 +83,20 @@
 /* Records travelling along a lit connector */
 @keyframes travel { to { stroke-dashoffset: -140; } }
 .flow { stroke-dasharray: 4 10; animation: travel 6s linear infinite; }
+
+/* Records as beads inside a pipe */
+.beads { stroke-dasharray: 0.1 27.9; animation: travel 5s linear infinite; }
+
+/* Project covers: still by default, alive under the pointer */
+.cover .beads { animation-play-state: paused; }
+.group:hover .cover .beads { animation-play-state: running; }
+.cover-lift, .cover-badge { transition: translate 0.5s var(--ease-out); }
+.group:hover .cover-lift { translate: 0 -8px; }
+.group:hover .cover-badge { translate: 0 -12px; }
+
+/* Logos drawn in near-black, which need lifting on the dark theme */
+[data-theme="dark"] .logo-flip { filter: brightness(0) invert(0.92); }
+[data-theme="dark"] .logo-lift { filter: brightness(1.7); }
 
 /* Hero pipeline. Each part also has a resting position, used when motion is reduced. */
 @keyframes p-raw { 0% { translate: var(--from) var(--y); scale: 1; opacity: 1; } 94% { scale: 1; opacity: 1; } to { translate: var(--to) var(--y2); scale: 0.4; opacity: 0; } }
@@ -127,9 +158,15 @@
   .pill { min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 0.6rem; border: 1px solid var(--line); color: var(--muted); font-weight: 500; transition: color 0.2s, background-color 0.2s, border-color 0.2s; }
   .pill:hover { color: var(--ink); border-color: var(--line-strong); }
   .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .tile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; width: 100%; height: 100%; min-height: 6.75rem; padding: 1.1rem 0.4rem 0.8rem;
+    border: 1px solid var(--line); border-radius: 0.6rem; background: var(--surface); text-align: center;
+    transition: border-color 0.25s, box-shadow 0.25s, translate 0.25s var(--ease-out);
+  }
+  .tile:hover { border-color: var(--line-strong); box-shadow: var(--shadow); translate: 0 -2px; }
+  .tile[aria-pressed="true"] { border-color: var(--ink); border-style: solid; box-shadow: 0 0 0 1px var(--ink); }
   pre { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.65; overflow-x: auto; }
 }
-.flow-edge path { stroke-dasharray: 4 6; animation: travel 8s linear infinite; }
 
 /* Diagram labels grow on small screens, where the drawing itself shrinks */
 .viz text { font-size: 13px; }

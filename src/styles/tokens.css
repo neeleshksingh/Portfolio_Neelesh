@@ -39,6 +39,10 @@
   --brass-lo: #a87c12; --brass-mid: #d9a920; --brass-hi: #f8df88;
   --reject: #9c3524; --reject-soft: #f9e6e1;
   --rust-lo: #7d2a1e; --rust-mid: #ad4632; --rust-hi: #dd8a74;
+  /* Project cover artwork */
+  --blue-lo: #0d4c66; --blue-mid: #1b7597; --blue-hi: #8cc6da;
+  --plate-lo: #c4c2bb; --plate-mid: #dddbd4; --plate-hi: #fbfaf7;
+  --cover-warm: #f1ebe0; --cover-cool: #e6ebee;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -77,4 +81,7 @@
   --brass-lo: #8f6b14; --brass-mid: #d9ad35; --brass-hi: #f9e294;
   --reject: #f0a08c; --reject-soft: #321c19;
   --rust-lo: #7f3023; --rust-mid: #c45a43; --rust-hi: #eb9a84;
+  --blue-lo: #0f4a62; --blue-mid: #2286aa; --blue-hi: #7fc9e0;
+  --plate-lo: #222d3d; --plate-mid: #2f3c50; --plate-hi: #47566d;
+  --cover-warm: #171b22; --cover-cool: #101a28;
 }

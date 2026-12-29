@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { BlockView } from "@/components/case-study/blocks";
 import { SectionNav } from "@/components/case-study/section-nav";
 import { ProjectVisual } from "@/components/projects/project-visual";
-import { Chip, GitHubIcon } from "@/components/ui/primitives";
+import { GitHubIcon } from "@/components/ui/primitives";
+import { TechLogo } from "@/components/ui/tech-logo";
 import { getProject, projects } from "@/data/projects";
+import { logoFor } from "@/data/tech";
 
 /** Every page is known at build time, so anything else is a true 404. */
 export const dynamicParams = false;
@@ -36,10 +38,10 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
               <a href={project.github} className="btn"><GitHubIcon /> View the code</a>
               {project.video && <a href={project.video} className="btn-line"><Play size={17} aria-hidden /> Watch the demo</a>}
             </div>
-            <ul aria-label="Technology" className="mt-7 flex flex-wrap gap-1.5">{project.stack.map((t) => <Chip key={t}>{t}</Chip>)}</ul>
+            <ul aria-label="Technology" className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5">{project.stack.map((t) => { const logo = logoFor(t); return <li key={t} className="flex items-center gap-2 text-[0.9375rem]">{logo && <TechLogo logo={logo} size={20} />}{t}</li>; })}</ul>
           </div>
           <div>
-            <div className="group overflow-hidden rounded-xl border border-line bg-sunken shadow-card"><ProjectVisual project={project} priority /></div>
+            <div className="group overflow-hidden rounded-xl border border-line bg-sunken shadow-card"><ProjectVisual project={project} /></div>
             <p className="mt-6 flex items-center gap-5"><span className="shrink-0 font-display text-4xl font-semibold tracking-tight text-gold md:text-5xl">{project.metric.value}</span><span className="max-w-[32ch] leading-snug text-muted">{project.metric.label}</span></p>
           </div>
         </div>

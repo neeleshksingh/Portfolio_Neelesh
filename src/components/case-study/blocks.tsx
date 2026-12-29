@@ -1,20 +1,19 @@
 import { ArrowRight } from "lucide-react";
 import { Explorer } from "@/components/architecture/explorer";
 import { Analytics } from "@/components/analytics/analytics";
-import { architecture } from "@/data/architecture";
+import { bankingArchitecture, universityArchitecture } from "@/data/architecture";
 import type { Block } from "@/data/case-studies/types";
-import { universityMap } from "@/data/case-studies/university";
 import { RecordLab } from "./record-lab";
 import { SchemaMap } from "./schema-map";
 import { Shots } from "./shots";
 
 function Visual({ id }: { id: Extract<Block, { kind: "visual" }>["id"] }) {
   switch (id) {
-    case "banking-map": return <Explorer nodes={architecture} label="Banking CDC pipeline architecture" />;
-    case "university-map": return <Explorer nodes={universityMap} label="University lakehouse architecture" />;
+    case "banking-map": return <Explorer architecture={bankingArchitecture} />;
+    case "university-map": return <Explorer architecture={universityArchitecture} />;
     case "record-lab": return <RecordLab />;
     case "schema": return <SchemaMap />;
-    case "analysis": return <Analytics linked={false} />;
+    case "analysis": return <Analytics project="ecommerce-sales-analytics" />;
   }
 }
 

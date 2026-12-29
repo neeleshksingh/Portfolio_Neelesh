@@ -1,7 +1,7 @@
 import { banking } from "./case-studies/banking";
 import { ecommerce } from "./case-studies/ecommerce";
 import { skypoints } from "./case-studies/skypoints";
-import type { Section, Shot } from "./case-studies/types";
+import type { Section } from "./case-studies/types";
 import { university } from "./case-studies/university";
 
 export const categories = ["All", "Data Engineering", "Data Analytics", "Software Engineering"] as const;
@@ -19,12 +19,32 @@ export type Project = {
   github: string;
   video?: string;
   metric: { value: string; label: string };
-  /** A real screenshot where the repository has one, otherwise a drawn diagram. */
-  cover: Pick<Shot, "src" | "alt"> | "dates" | "reviews";
+  /** Extra verified figures, shown when the project leads the list. */
+  facts?: { value: string; label: string }[];
+  /** Which illustration to draw. */
+  cover: "lakehouse" | "streaming" | "quality" | "retail";
   sections: Section[];
 };
 
 export const projects: Project[] = [
+  {
+    slug: "university-analytics-lakehouse",
+    title: "University Analytics Lakehouse",
+    short: "University lakehouse",
+    description: "A Bronze, Silver and Gold lakehouse in PySpark and Delta Lake. It was built locally, then moved to Azure Databricks without changing the pipeline code.",
+    context: "Independent project, synthetic data",
+    categories: ["Data Engineering", "Data Analytics"],
+    stack: ["PySpark", "Delta Lake", "Azure Databricks", "ADLS Gen2", "Data Factory", "Unity Catalog", "Terraform", "GitHub Actions"],
+    github: "https://github.com/neeleshksingh/University-Analytics-Lakehouse",
+    metric: { value: "3.98M", label: "attendance rows, with matching counts on local and Azure runs" },
+    facts: [
+      { value: "3,981,184", label: "attendance rows, with the same count on my machine and on Azure" },
+      { value: "1,475", label: "orphan records quarantined, exactly as many as were injected" },
+      { value: "2 runs", label: "of the whole pipeline in every CI build, to prove that reruns are safe" },
+    ],
+    cover: "lakehouse",
+    sections: university,
+  },
   {
     slug: "banking-cdc-pipeline",
     title: "Real-Time Banking CDC Pipeline",
@@ -36,21 +56,8 @@ export const projects: Project[] = [
     github: "https://github.com/neeleshksingh/Banking-CDC-Pipeline",
     video: "https://youtu.be/48AUT9PBtKI",
     metric: { value: "56 s", label: "median from PostgreSQL commit to Snowflake RAW, for live changes" },
-    cover: { src: "/projects/banking/01-overview.png", alt: "Power BI overview page of the banking report" },
+    cover: "streaming",
     sections: banking,
-  },
-  {
-    slug: "university-analytics-lakehouse",
-    title: "University Analytics Lakehouse on Azure",
-    short: "University lakehouse",
-    description: "A medallion lakehouse in PySpark and Delta Lake, built locally and then moved to Azure Databricks with no changes to the pipeline code.",
-    context: "Independent project, synthetic data",
-    categories: ["Data Engineering", "Data Analytics"],
-    stack: ["PySpark", "Delta Lake", "Azure Databricks", "ADLS Gen2", "Data Factory", "Unity Catalog", "Terraform", "GitHub Actions"],
-    github: "https://github.com/neeleshksingh/University-Analytics-Lakehouse",
-    metric: { value: "3.98M", label: "attendance rows, with matching counts on local and Azure runs" },
-    cover: { src: "/projects/university/dashboard-attendance.png", alt: "Databricks dashboard showing attendance eligibility" },
-    sections: university,
   },
   {
     slug: "skypoints-etl",
@@ -62,7 +69,7 @@ export const projects: Project[] = [
     stack: ["Python", "pytest", "Snowflake", "SQL"],
     github: "https://github.com/neeleshksingh/skypoints-etl",
     metric: { value: "61", label: "Python tests covering the validation and routing rules" },
-    cover: "dates",
+    cover: "quality",
     sections: skypoints,
   },
   {
@@ -75,7 +82,7 @@ export const projects: Project[] = [
     stack: ["PostgreSQL", "SQL", "Python", "pandas"],
     github: "https://github.com/neeleshksingh/Ecommerce-Sales-Analytics",
     metric: { value: "99,441", label: "real orders in the source dataset, across nine tables" },
-    cover: "reviews",
+    cover: "retail",
     sections: ecommerce,
   },
 ];

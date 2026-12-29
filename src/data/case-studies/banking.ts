@@ -32,13 +32,40 @@ export const banking: Section[] = [
     ],
   },
   {
-    id: "decisions", title: "Key engineering decisions",
-    blocks: [{ kind: "decisions", items: [
-      { title: "Commit Kafka offsets only after the upload", why: "Auto-commit is off. If MinIO is unavailable, the consumer rewinds to the first unsaved offset and tries again, so no event is skipped.", cost: "Events can be delivered twice, so later steps must handle repeats." },
-      { title: "Order changes by log position, not by time", why: "Staging picks the latest version of each key by PostgreSQL LSN, then Kafka offset. Clocks can tie or drift. The log cannot.", cost: "Position metadata has to travel with every record." },
-      { title: "Keep balance out of the SCD2 snapshot", why: "Balances change with nearly every transaction. Versioning the whole account each time would bloat the dimension, so balance history has its own fact table.", cost: "Balance history needs a join to a second table." },
-      { title: "Trigger dbt from the data, not the clock", why: "The load publishes an Airflow Dataset. dbt runs when new rows exist, and stays idle when they don't.", cost: "The two DAGs are linked through that Dataset." },
+    id: "capture", title: "Capturing changes",
+    blocks: [
+      { kind: "text", body: ["Debezium follows PostgreSQL's write-ahead log through a replication slot, limited to three tables: customers, accounts and transactions. Each insert, update and delete becomes one event with the row before and after the change."] },
+      { kind: "points", items: [
+        { title: "Exact money", body: "Decimals travel as strings and are cast once, in dbt. Nothing is rounded on the way." },
+        { title: "Deletes included", body: "A delete arrives as an event with the last version of the row, so the warehouse can remove it too." },
+      ] },
+    ],
+  },
+  {
+    id: "kafka", title: "From Kafka to object storage",
+    blocks: [
+      { kind: "text", body: ["A Python consumer reads one topic per table and writes a Parquet file at 500 records or 10 seconds, whichever comes first. Each row also carries its log position, topic, partition and offset, which later steps use for ordering and for tracing problems."] },
+      { kind: "compare", before: { title: "Commit, then upload", body: "If storage fails after the commit, Kafka believes the events are done. They are lost." }, after: { title: "Upload, then commit", body: "If storage fails, the consumer rewinds and tries again. Some events may arrive twice, and staging removes the repeats." } },
+    ],
+  },
+  {
+    id: "loading", title: "Orchestration and loading", intro: "Airflow checks for new files every minute, and does not wake Snowflake when there are none.",
+    blocks: [{ kind: "flow", steps: [
+      { name: "Discover", detail: "List every page of files changed since the watermark, minus ten minutes.", stage: "source" },
+      { name: "Stage", detail: "PUT sends each file to Snowflake. MinIO runs locally, so Snowflake cannot collect the files itself.", stage: "process" },
+      { name: "Copy", detail: "COPY INTO appends to RAW. Files already in the load history are skipped.", stage: "process" },
+      { name: "Check", detail: "Any file that did not load fails the task before the watermark moves.", stage: "process" },
+      { name: "Announce", detail: "The new data is published as a Dataset, which starts the dbt build.", stage: "insight" },
     ] }],
+  },
+  {
+    id: "modeling", title: "Modeling with dbt",
+    blocks: [
+      { kind: "table", caption: "From raw events to a star schema", head: ["Layer", "Models"], rows: [
+        ["Staging", "Latest version of each customer, account and transaction, without deleted rows"], ["Snapshots", "Customer and account history, SCD Type 2"], ["Dimensions", "Customers, accounts, their histories, and date"], ["Facts", "Transactions, and account balance changes"], ["Monitoring", "Change events and pipeline freshness"],
+      ] },
+      { kind: "text", body: ["A snapshot records a change at the moment dbt sees it, not when it happened in PostgreSQL. At this refresh rate the two are close, but they are not the same."] },
+    ],
   },
   {
     id: "reliability", title: "Reliability and failure handling", intro: "I tested recovery by causing the failures.",
@@ -68,6 +95,13 @@ export const banking: Section[] = [
     ],
   },
   {
+    id: "performance", title: "Performance", intro: "The 56 seconds runs from the PostgreSQL commit to the row landing in Snowflake RAW. It is not the time to a refreshed dashboard.",
+    blocks: [
+      { kind: "table", caption: "Measured latency, commit to Snowflake RAW", head: ["Workload", "Median", "95th percentile"], rows: [["Live changes", "56 s", "68 s"], ["Bulk backfill, about 119,000 events", "98 s", "159 s"]], numeric: [1, 2] },
+      { kind: "text", body: ["The dbt build takes about 17 seconds more. In three single-row tests, a change reached the analytics tables in 54 to 60 seconds. Power BI uses Import mode, so the report updates at its next scheduled refresh."] },
+    ],
+  },
+  {
     id: "dashboard", title: "Power BI dashboard", wide: true, intro: "Six pages and 49 DAX measures on a star schema. One page covers the pipeline itself: freshness, latency and quality checks.",
     blocks: [{ kind: "shots", items: [
       shot("01-overview", "Banking Overview page with transaction value, count, balance and failure rate, a daily trend, and top customers", "Overview: headline measures, daily trend and top customers", 2435, 1358),
@@ -77,11 +111,22 @@ export const banking: Section[] = [
     ] }],
   },
   {
-    id: "results", title: "Results", intro: "The 56 seconds runs from the PostgreSQL commit to the row landing in Snowflake RAW. It is not the time to a refreshed dashboard.",
-    blocks: [
-      { kind: "table", caption: "Measured latency, commit to Snowflake RAW", head: ["Workload", "Median", "95th percentile"], rows: [["Live changes", "56 s", "68 s"], ["Bulk backfill, about 119,000 events", "98 s", "159 s"]], numeric: [1, 2] },
-      { kind: "text", body: ["The dbt build takes about 17 seconds more. In three single-row tests, a change reached the analytics tables in 54 to 60 seconds. Power BI uses Import mode, so the report updates at its next scheduled refresh."] },
-    ],
+    id: "results", title: "Results",
+    blocks: [{ kind: "points", items: [
+      { title: "Counts match the source", body: "Once the pipeline is idle, each mart has as many rows as PostgreSQL." },
+      { title: "Reports match SQL", body: "The Power BI headline figures equal the same numbers recomputed directly in Snowflake." },
+      { title: "Nothing lost in an outage", body: "Storage was stopped mid-stream, and the counts still matched after recovery." },
+      { title: "Nothing doubled on a reload", body: "280 files were offered again, and all 280 were skipped." },
+    ] }],
+  },
+  {
+    id: "decisions", title: "Key engineering decisions",
+    blocks: [{ kind: "decisions", items: [
+      { title: "Commit Kafka offsets only after the upload", why: "Auto-commit is off. If MinIO is unavailable, the consumer rewinds to the first unsaved offset and tries again, so no event is skipped.", cost: "Events can be delivered twice, so later steps must handle repeats." },
+      { title: "Order changes by log position, not by time", why: "Staging picks the latest version of each key by PostgreSQL LSN, then Kafka offset. Clocks can tie or drift. The log cannot.", cost: "Position metadata has to travel with every record." },
+      { title: "Keep balance out of the SCD2 snapshot", why: "Balances change with nearly every transaction. Versioning the whole account each time would bloat the dimension, so balance history has its own fact table.", cost: "Balance history needs a join to a second table." },
+      { title: "Trigger dbt from the data, not the clock", why: "The load publishes an Airflow Dataset. dbt runs when new rows exist, and stays idle when they don't.", cost: "The two DAGs are linked through that Dataset." },
+    ] }],
   },
   {
     id: "learnings", title: "Technical learnings",

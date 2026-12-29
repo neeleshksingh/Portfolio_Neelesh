@@ -23,7 +23,6 @@ export function Footer() {
         </ul>
       </div>
       <div className="mt-16 md:mt-24"><Wordmark /></div>
-      <p className="shell flex flex-wrap justify-between gap-x-8 gap-y-1 py-8 text-sm"><span>{site.name}</span><span>Built with Next.js, React Flow and Recharts</span></p>
     </footer>
   );
 }

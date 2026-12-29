@@ -70,8 +70,8 @@ export function Navbar({ resume }: { resume: boolean }) {
     <LazyMotion features={domAnimation} strict>
       <header className="sticky top-0 z-40 border-b border-line bg-bg">
         <div className="shell flex h-16 items-center justify-between gap-4">
-          <Link href={home ? "#home" : "/"} className="font-display text-lg font-semibold tracking-[0.18em]" onClick={() => setOpen(false)}>
-            {site.wordmark}
+          <Link href={home ? "#home" : "/"} className="flex min-h-11 items-center font-display text-lg font-semibold tracking-[-0.01em] whitespace-nowrap" onClick={() => setOpen(false)}>
+            {site.name}
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">

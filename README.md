@@ -19,10 +19,18 @@ Set `NEXT_PUBLIC_SITE_URL` to your domain before the production build. Canonical
 | Employment, education, certifications | `src/data/experience.ts` |
 | Project cards | `src/data/projects.ts` |
 | Case study content | `src/data/case-studies/<project>.ts` |
+| Technologies, their logos and where each was used | `src/data/tech.ts`, logos in `public/logos/` |
+| Architecture explorers | `src/data/architecture.ts` |
+| Career journey | `src/data/journey.ts` |
+| Analytics questions and findings | `src/data/analytics.ts` |
 | Olist results behind the Analytics section | `src/data/olist.json`, rebuilt by `scripts/olist_export.py` |
 | Resume PDF | `public/resume/` |
 | Project screenshots | `public/projects/` |
+| Project cover artwork, drawn in code | `src/components/covers/` |
+| Profile photo | `public/profile/` |
 | Every colour, for both themes | `src/styles/tokens.css` |
 | Hero pipeline | `src/components/hero/pipeline.tsx` |
 
 A case study is a list of sections, and each section is a list of blocks (`src/data/case-studies/types.ts`). Add content there without touching components.
+
+Technology logos belong to their owners. They come from the Iconify Logos, Devicon and Simple Icons sets, the LF AI & Data artwork repository, and the Debezium website.

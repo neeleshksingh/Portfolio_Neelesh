@@ -23,10 +23,6 @@ export function Placeholder({ children }: { children: ReactNode }) {
   );
 }
 
-export function Chip({ children }: { children: ReactNode }) {
-  return <li className="rounded-md bg-sunken px-2.5 py-1 text-sm text-muted">{children}</li>;
-}
-
 export function ResumeButton({ available, className = "btn-line" }: { available: boolean; className?: string }) {
   if (!available) return <Placeholder>Resume PDF</Placeholder>;
   return (
